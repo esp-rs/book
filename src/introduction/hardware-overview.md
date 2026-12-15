@@ -1,21 +1,21 @@
 # Hardware Overview
 
-The crates under the `esp-rs` organization include support for the [ESP32, ESP32-S, ESP32-C and ESP32-H Series SoCs][espressif-socs].
+The crates under the `esp-rs` organization include support for the [ESP32, ESP32-S, ESP32-C, ESP32-H and ESP32-P Series SoCs][espressif-socs]. See the [`esp-hal` README][esp-hal-supported-devices] for the full list of supported chips.
 
 Each SoC has its own unique features while sharing some common traits. To select the appropriate chip for your project, please use the [Espressif Product Selector][product-selector].
 
 The Espressif portfolio is based on two different system architectures:
 
-- [Xtensa][xtensa-architecture]: The ESP32 and ESP32-S series are based on the Xtensa architecture.
-- [RISC-V][riscv-architecture]: The ESP32-C and ESP32-H series are based on the RISC-V architecture.
+- [Xtensa][xtensa-architecture]: The ESP32, ESP32-S2 and ESP32-S3 are based on the Xtensa architecture.
+- [RISC-V][riscv-architecture]: The ESP32-C, ESP32-H and ESP32-P series, as well as the ESP32-S31, are based on the RISC-V architecture.
 
-We won't go into the details or differences between the two architectures here. Rust's official support differs between the two architectures. Xtensa is not yet officially supported by Rust; the reason for Rust not supporting Xtensa is that Rust uses LLVM as part of its compiler infrastructure, and LLVM does not yet support Xtensa. For this reason, we maintain custom forks of both LLVM and the Rust compiler that include Xtensa support, and we are actively working to upstream our changes to enable official support in the future.
+We won't go into the details or differences between the two architectures here. Rust's official support differs between the two architectures. The RISC-V targets are Tier 2 targets of the official Rust toolchain. The Xtensa targets are only Tier 3, because Rust uses LLVM as part of its compiler infrastructure, and Xtensa support in upstream LLVM is still experimental and incomplete. For this reason, we maintain custom forks of both LLVM and the Rust compiler that include Xtensa support, and we are actively working to upstream our changes to enable official support in the future.
 
 > [!NOTE]
 > We are actively working to upstream our forks. Below is the current status:
 >
-> 1. LLVM fork: We've made significant progress recently. For details, refer to the [tracking issue][llvm-github-fork-upstream issue].
-> 2. Rust compiler fork: We've submitted all feasible Xtensa patches. Further progress depends on these changes being upstreamed into LLVM.
+> 1. LLVM fork: The Xtensa backend, including ESP32-S3 support, is available in upstream LLVM as an experimental target, but the upstreaming is not complete yet. For details, refer to the [tracking issue][llvm-github-fork-upstream issue].
+> 2. Rust compiler fork: The Xtensa targets are available upstream as [Tier 3][rust-tier-3] targets. Further progress depends on the remaining changes being upstreamed into LLVM.
 
 Feel free to refer to the [Technical Documentation][espressif-docs] for more information about the different SoCs.
 
@@ -30,6 +30,8 @@ Feel free to refer to the [Technical Documentation][espressif-docs] for more inf
 [riscv-architecture]: https://en.wikipedia.org/wiki/RISC-V
 [espressif-docs]: https://www.espressif.com/en/support/documents/technical-documents
 [llvm-github-fork-upstream issue]: https://github.com/espressif/llvm-project/issues/4
+[rust-tier-3]: https://doc.rust-lang.org/nightly/rustc/platform-support.html#tier-3
+[esp-hal-supported-devices]: https://github.com/esp-rs/esp-hal/tree/main/esp-hal#supported-devices
 
 ## Understanding an Espressif DevKit
 

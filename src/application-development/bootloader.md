@@ -7,7 +7,7 @@ To boot an application, Espressif devices use 2 bootloaders:
 - First Stage Bootloader (ROM Bootloader): Sets up architecture-specific registers, checks the [boot mode][boot-mode] and reset reason, and loads the second stage bootloader. This bootloader is burned into ROM, and exists as part of SoC and therefore doesn't need to be flashed, nor can it be changed.
 - Second Stage Bootloader: Loads your application and sets up the memory (RAM, PSRAM or flash).
 
-The second stage bootloader whilst not _technically_ required, is advised as it allows OTA support (the first stage bootloader only loads applications from a fixed offset in flash) and also enables flash encryption and secure boot. For more information, see the [OTA section](./ota.md).
+The second stage bootloader whilst not _technically_ required (see [Direct Boot](#direct-boot)), is advised as it allows OTA support (the first stage bootloader only loads applications from a fixed offset in flash) and also enables flash encryption and secure boot. For more information, see the [OTA section](./ota.md).
 
 For more information about the startup process, please check [ESP-IDF documentation][esp-idf-startup]. However, note that some aspects may be ESP-IDF specific.
 
@@ -16,7 +16,7 @@ For more information about the startup process, please check [ESP-IDF documentat
 
 ## Second Stage Bootloader
 
-At the moment, only ESP-IDF Bootloader is supported as a second stage bootloader, this will change in the future as we plan to add support for other bootloaders, such as [MCUBOOT].
+At the moment, only ESP-IDF Bootloader is supported as a second stage bootloader, this will change in the future as we plan to add support for other bootloaders, such as [MCUBOOT]. Alternatively, you can boot your application [without a second stage bootloader](#direct-boot).
 
 ### ESP-IDF Bootloader
 
@@ -53,7 +53,15 @@ To build a custom ESP-IDF bootloader:
 
 
 [bootloaders]: https://github.com/esp-rs/espflash/tree/main/espflash/resources/bootloaders
-[esp-idf-install]: https://docs.espressif.com/projects/esp-idf/en/stable/esp32/get-started/index.html#manual-installation
+[esp-idf-install]: https://docs.espressif.com/projects/esp-idf/en/stable/esp32/get-started/index.html#installation
 [config-reference]: https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/kconfig-reference.html#configuration-options-reference
-[espflash-config-file]: https://github.com/esp-rs/espflash/tree/main/espflash#configuration-file
+[espflash-config-file]: https://github.com/esp-rs/espflash/tree/main/espflash#configuration-files
 [MCUBOOT]: https://docs.mcuboot.com/
+
+## Direct Boot
+
+The [`esp-bootloader-direct-boot`] crate lets the first stage bootloader start your application directly, without a second stage bootloader, partition table or app image header. It is experimental and not recommended for any use other than testing.
+
+Direct boot is not supported on ESP32 and ESP32-S2, and has no OTA, app descriptor or secure boot support. Also, `#[ram(reclaimed)]` is not available, as there is no second stage bootloader memory to reclaim. See the crate's README for flashing instructions and other caveats.
+
+[`esp-bootloader-direct-boot`]: https://github.com/esp-rs/esp-hal/tree/main/esp-bootloader-direct-boot

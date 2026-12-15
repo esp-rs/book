@@ -13,17 +13,17 @@ While heap allocation offers flexibility, it comes with some costs:
 
 ## Configurable Memory Placement and Reclaimed RAM
 
-Some Espressif chips have non-contiguous memory mapping, not all physical RAM is usable as a single, flat heap. For example, some regions are reserved for ROM code usage, and cannot be overwritten Take the memory layout on the ESP32 for example.
+Some Espressif chips have non-contiguous memory mapping, not all physical RAM is usable as a single, flat heap. For example, some regions are reserved for ROM code usage, and cannot be overwritten. Take the memory layout on the ESP32 for example.
 
 <p align="center">
 <img src="../assets/esp32-mm.webp" alt="ESP32 memory map"/>
 </p>
 
-There is also some memory that the 2nd stage bootloader uses during the boot process that can't be used as stack, but could be used as heap instead once in the main application. You can use the `#[ram(reclaimed)]` macro in the heap allocator declaration to use this otherwise unused memory.
+There is also some memory that the 2nd stage bootloader uses during the boot process that can't be used as stack, but could be used as heap instead once in the main application. You can use the `#[ram(reclaimed)]` attribute in the heap allocator declaration to use this otherwise unused memory. The amount of reclaimed memory depends on the chip and is available as `esp_bootloader_esp_idf::RECLAIMED_MEMORY_SIZE`.
 
 ```rust
-// Use 64kB in dram2_seg for the heap, which is otherwise unused.
-heap_allocator!(#[ram(reclaimed)] size: 64000);
+// Use the memory reclaimed from the 2nd stage bootloader for the heap.
+esp_alloc::heap_allocator!(#[esp_hal::ram(reclaimed)] size: esp_bootloader_esp_idf::RECLAIMED_MEMORY_SIZE);
 ```
 
 ## PSRAM
@@ -41,5 +41,5 @@ You can only have **one global allocator** but the allocator can use multiple re
 
 [esp-alloc]: https://crates.io/crates/esp-alloc
 [alloc]: https://doc.rust-lang.org/alloc/
-[here]: https://docs.espressif.com/projects/esp-idf/en/v5.4.1/esp32/api-guides/external-ram.html#restrictions
+[here]: https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/external-ram.html#restrictions
 [allocator api2]: https://crates.io/crates/allocator-api2

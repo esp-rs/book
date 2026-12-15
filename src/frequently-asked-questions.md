@@ -28,6 +28,20 @@ Additionally, the [Embassy documentation][embassy-documentation] contains some s
 [embassy-documentation]: https://embassy.dev/book
 [frequently-asked-questions]: https://embassy.dev/book/#_frequently_asked_questions
 
+### Required Optimization Level
+
+Some `esp-hal` operations suspend the caches or change the flash clocks, so the code that runs during them must not be placed in flash. On some chips, this applies to flash operations, light and deep sleep, and PSRAM. These operations require building `esp-hal` at `opt-level` 2 or 3: at `opt-level` 0 or 1 they panic, and at `opt-level` `s` or `z` linking can fail. You can set the optimization level for `esp-hal` only, see the [Optimization level][esp-hal-opt-level] section of the `esp-hal` documentation:
+
+```toml
+[profile.dev.package.esp-hal]
+opt-level = 2
+
+[profile.release.package.esp-hal]
+opt-level = 2
+```
+
+[esp-hal-opt-level]: https://docs.espressif.com/projects/rust/esp-hal/1.3.0/esp32c6/esp_hal/index.html#optimization-level
+
 ### Optimizing Memory Usage
 
 We will, again, defer to the [Embassy Documentation][embassy-documentation], specifically the [How can I measure resource usage (CPU, RAM, etc.)?][measure-resources] section.
@@ -57,14 +71,14 @@ Download mode is a boot mode used for firmware programming and debugging. In thi
 
 ### Selecting Boot Mode
 
-When a reset ocurs, the ROM bootloader reads the state of specific strapping pins and selects the boot mode based on their levels at that moment:
+When a reset occurs, the ROM bootloader reads the state of specific strapping pins and selects the boot mode based on their levels at that moment:
 - If the boot strapping pin is high → the chip enters SPI Boot mode (runs the application from Flash).
 - If the boot strapping pin is low → the chip enters Download mode (waits for firmware).
 See more information about boot mode selection in [ESP-IDF documentation][esp-idf-bootmode]
 
 When the device is on download mode you will see the following serial output: "waiting for download". See [ESP-IDF Download Mode documentation][esp-idf-downloadmode]
 
-After flashing the chip, the chip needs to return to SPI Boot mode to run the new firmware. This can be achieved by reseting the target, causing the strapping pins to be re-sampled, and the chip boots normally or by using the `--after watchdog-reset` option of `espflash` and `esptool` when in USB-Serial/JTAG Mode, see [ESP-IDF Troubleshooting][esp-idf-troubleshooting].
+After flashing the chip, the chip needs to return to SPI Boot mode to run the new firmware. This can be achieved by resetting the target, causing the strapping pins to be re-sampled, and the chip boots normally or by using the `--after watchdog-reset` option of `espflash` and `esptool` when in USB-Serial/JTAG Mode, see [ESP-IDF Troubleshooting][esp-idf-troubleshooting].
 
 [esp-idf-bootmode]: https://docs.espressif.com/projects/esptool/en/latest/esp32c6/advanced-topics/boot-mode-selection.html
 [esp-idf-downloadmode]: https://docs.espressif.com/projects/esp-techpedia/en/latest/esp-friends/get-started/try-firmware/try-firmware-troubleshooting.html#download-mode

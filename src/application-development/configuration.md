@@ -25,6 +25,8 @@ You are free to do this in two ways:
 
   After modifying the `.cargo/config.toml` and `[env]` section, **clean build** is recommended.
 
+  Projects generated with `esp-generate` keep these settings in `.cargo/esp-config.toml`, which `.cargo/config.toml` loads with Cargo's [`include`] option.
+
 > [!NOTE]
 > Setting environment variables on the command line will take precedence over the `[env]` section.
 
@@ -45,6 +47,7 @@ You may also want to define certain configuration options in your project. To do
 [documentation]: https://docs.espressif.com/projects/rust/
 [esp-config]: https://crates.io/crates/esp-config
 [Defining Configuration Options]: https://github.com/esp-rs/esp-hal/tree/main/esp-config#defining-configuration-options
-[esp-hal-config]: https://docs.espressif.com/projects/rust/esp-hal/1.0.0/esp32c6/esp_hal/index.html#additional-configuration
+[esp-hal-config]: https://docs.espressif.com/projects/rust/esp-hal/1.3.0/esp32c6/esp_hal/index.html#additional-configuration
 [this example repo]: https://github.com/bjoernQ/esp-hal-multiconfig-example/tree/main
 [alias]: https://doc.rust-lang.org/cargo/reference/config.html#alias
+[`include`]: https://doc.rust-lang.org/cargo/reference/config.html#include

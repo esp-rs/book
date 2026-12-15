@@ -3,7 +3,7 @@
 > [!NOTE]
 > This section does not serve as an async tutorial or teaching material. For these purposes, visit [official async-book].
 
-`esp-hal` provides blocking and async API for most of the supported drivers. Drivers are constructed in [`Blocking`] mode by default. To set up an async driver, they must be converted to an [`Async`] mode using the `into_async` method. For more information and to get started, check our `examples` in the [esp-hal package].
+`esp-hal` provides blocking and async API for most of the supported drivers. Drivers are constructed in [`Blocking`] mode by default. To set up an async driver, they must be converted to an [`Async`] mode using the `into_async` method. For more information and to get started, check our [examples][esp-hal examples].
 
 > [!NOTE]
 > Our `Async` drivers are not `Send` because they register interrupts on the current core. Moving them to another core can cause issues. If user needs to send (move) a driver to another core, they should send the `Blocking` version, and then call `into_async` on the correct core to bind it correctly.
@@ -29,13 +29,13 @@ The [`esp-rtos`] crate provides integration between [`esp-hal`] and the [Embassy
 
 <!-- TODO: change ArielOS to crates.io link when it's ready -->
 [official async-book]: https://rust-lang.github.io/async-book/
-[`Blocking`]: https://docs.espressif.com/projects/rust/esp-hal/1.0.0/esp32c6/esp_hal/struct.Blocking.html
-[`Async`]: https://docs.espressif.com/projects/rust/esp-hal/1.0.0/esp32c6/esp_hal/struct.Async.html
+[`Blocking`]: https://docs.espressif.com/projects/rust/esp-hal/1.3.0/esp32c6/esp_hal/struct.Blocking.html
+[`Async`]: https://docs.espressif.com/projects/rust/esp-hal/1.3.0/esp32c6/esp_hal/struct.Async.html
 [Embassy]: https://embassy.dev
 [embassy-executor]: https://crates.io/crates/embassy-executor
 [`esp-rtos`]: https://crates.io/crates/esp-rtos
 [`esp-hal`]: https://crates.io/crates/esp-hal
 [Embassy book]: https://embassy.dev/book/
-[esp-hal package]: https://github.com/esp-rs/esp-hal
+[esp-hal examples]: https://github.com/esp-rs/esp-hal/tree/main/examples
 [ArielOS]: https://github.com/ariel-os/ariel-os
 [Real-Time Interrupt-driven Concurrency (RTIC)]: https://crates.io/crates/rtic

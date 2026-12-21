@@ -83,3 +83,67 @@ After flashing the chip, the chip needs to return to SPI Boot mode to run the ne
 [esp-idf-bootmode]: https://docs.espressif.com/projects/esptool/en/latest/esp32c6/advanced-topics/boot-mode-selection.html
 [esp-idf-downloadmode]: https://docs.espressif.com/projects/esp-techpedia/en/latest/esp-friends/get-started/try-firmware/try-firmware-troubleshooting.html#download-mode
 [esp-idf-troubleshooting]: https://docs.espressif.com/projects/esptool/en/latest/esp32c6/troubleshooting.html#leaving-download-mode-in-usb-serial-jtag-mode
+
+## Moving Code and Data to RAM
+
+By default, read-only static data and the majority of application code reside in Flash memory. While this saves space, accessing Flash can incur a performance penalty due to cache misses. Moving critical paths to RAM improves execution speed, but consumes a very limited hardware resource. Finding the right balance is application-specific.
+
+### Using the `#[ram]` Macro
+
+For functions or data within your own crate, the simplest method is to use the [`#[ram]`][esp-hal-ram] attribute macro. This automatically handles the placement for you.
+
+### Using Linker Hooks for External Code
+
+If you need to move code or data that you don't control (e.g., from a third-party dependency), you can hook into the `esp-hal` linker scripts:
+
+- Enable the corresponding [configuration options][configuration] (`ESP_HAL_CONFIG_USE_RWDATA_LD_HOOK` / `ESP_HAL_CONFIG_USE_RWTEXT_LD_HOOK`) to require the linker to look for `rwdata_hook.x` (for data) or `rwtext_hook.x` (for code).
+- Write these files using the [Linker Input Section syntax][ld-input-section-basics].
+
+Content in these files is included directly into the `.data` and `.rwtext` sections without validation.
+
+Example `rwtext_hook.x` content:
+
+```text
+/* Move all functions from 'some_critical_lib' to RAM */
+*libsome_critical_lib*:*(.literal .literal.* .text .text.*)
+```
+
+#### Configuration and Pathing
+
+By default, the linker looks for these hook files in your project's current working directory. If you prefer to store them elsewhere, add the directory to your linker search path in `.cargo/config.toml`:
+
+```toml
+rustflags = [
+    "-C", "link-arg=-L./hooks",
+]
+```
+
+It's advised to perform a clean build after modifying the hook files to guarantee the changes are picked up correctly.
+
+To check the effects of the changes, especially when Link Time Optimization (LTO) or inlining is enabled, it's useful to generate a linker map file.
+
+RISC-V:
+
+```toml
+rustflags = [
+    "-C", "link-arg=-Map=output.map",
+]
+```
+
+Xtensa:
+
+```toml
+rustflags = [
+    "-C", "link-arg=-Wl,-Map=output.map",
+]
+```
+
+> [!WARNING]
+> These hooks provide direct access to the linking process. Incorrect syntax or over-allocating RAM can lead to link-time errors or application instability.
+
+> [!WARNING]
+> The hooking mechanism is currently an unstable feature that might change in the future.
+
+[esp-hal-ram]: https://docs.espressif.com/projects/rust/esp-hal/1.3.0/esp32c6/esp_hal/attr.ram.html
+[configuration]: ./application-development/configuration.md
+[ld-input-section-basics]: https://sourceware.org/binutils/docs/ld/Input-Section-Basics.html

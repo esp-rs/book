@@ -86,71 +86,64 @@ After flashing the chip, the chip needs to return to SPI Boot mode to run the ne
 
 ## Moving Code and Data to RAM
 
-By default, static data and the majority of application code reside in Flash memory. While this
-saves space, accessing Flash can incur a performance penalty due to cache misses. Moving
-critical paths to RAM improves execution speed but consumes a very limited hardware resource.
-Finding the right balance is application-specific.
+By default, read-only static data and the majority of application code reside in Flash memory. While this saves space, accessing Flash can incur a performance penalty due to cache misses. Moving critical paths to RAM improves execution speed, but consumes a very limited hardware resource. Finding the right balance is application-specific.
 
-Implementation Methods
+### Using the `#[ram]` Macro
 
-1. For your own code: The `#[ram]` Macro
+For functions or data within your own crate, the simplest method is to use the [`#[ram]`][esp-hal-ram] attribute macro. This automatically handles the placement for you.
 
-   For functions or data within your own crate, the simplest method is to use the `#[ram]`
-   attribute macro. This automatically handles the placement for you.
+### Using Linker Hooks for External Code
 
-2. For external code: Linker Hooks
+If you need to move code or data that you don't control (e.g., from a third-party dependency), you can hook into the `esp-hal` linker scripts:
 
-   If you need to move code or data that you don't control (e.g., from a third-party
-   dependency), you can hook into the `esp-hal` linker scripts.
+- Enable the corresponding [configuration options][configuration] (`ESP_HAL_CONFIG_USE_RWDATA_LD_HOOK` / `ESP_HAL_CONFIG_USE_RWTEXT_LD_HOOK`) to require the linker to look for `rwdata_hook.x` (for data) or `rwtext_hook.x` (for code).
+- Write these files using the [Linker Input Section syntax][ld-input-section-basics].
 
-   - Enable the corresponding config options (`ESP_HAL_CONFIG_USE_RWDATA_LD_HOOK` / `ESP_HAL_CONFIG_USE_RWTEXT_LD_HOOK`)
-     to require the linker to look for `rwdata_hook.x` (for data) or `rwtext_hook.x` (for code).
-   - These files must use the [Linker Input Section syntax](https://sourceware.org/binutils/docs/ld/Input-Section-Basics.html).
+Content in these files is included directly into the `.data` and `.rwtext` sections without validation.
 
-   Content in these files is included directly into the `.data` and `.rwtext` sections without
-   validation.
+Example `rwtext_hook.x` content:
 
-   Example `rwtext_hook.x` content:
-   ```text
-   /* Move all functions from the 'some_critical_lib' to RAM */
-   *:some_critical_lib.*(.literal .literal.* .text .text.*)
-   ```
+```text
+/* Move all functions from 'some_critical_lib' to RAM */
+*libsome_critical_lib*:*(.literal .literal.* .text .text.*)
+```
 
-   Configuration & Pathing
-   By default, the linker looks for these hook files in your project’s current working
-   directory. If you prefer to store them elsewhere, add the directory to your linker search
-   path in `.cargo/config.toml`:
+#### Configuration and Pathing
 
-   ```toml
-   rustflags = [
-       "-C", "link-args=-L./hooks",
-   ]
-   ```
+By default, the linker looks for these hook files in your project's current working directory. If you prefer to store them elsewhere, add the directory to your linker search path in `.cargo/config.toml`:
 
-   It's advised to perform a clean build after modifying the hook files to guarantee the
-   changes are picked up correctly.
+```toml
+rustflags = [
+    "-C", "link-arg=-L./hooks",
+]
+```
 
-   To check the effects of the changes it's useful to generate a linker map file.
+It's advised to perform a clean build after modifying the hook files to guarantee the changes are picked up correctly.
 
-   Xtensa:
-   ```toml
-   rustflags = [
-       "-C", "link-arg=-Wl,-Map=output.map",
-   ]
-   ```
+To check the effects of the changes, especially when Link Time Optimization (LTO) or inlining is enabled, it's useful to generate a linker map file.
 
-   RISC-V:
-   ```toml
-   rustflags = [
-       "-C", "link-arg=-Map=output.map",
-   ]
-   ```
+RISC-V:
 
-   <section class="warning">
-   These hooks provide direct access to the linking process. Incorrect syntax or
-   over-allocating RAM can lead to link-time errors or application instability.
-   </section>
+```toml
+rustflags = [
+    "-C", "link-arg=-Map=output.map",
+]
+```
 
-   <section class="warning">
-   Please note that the hooking mechanism is currently an unstable feature which might change in future.
-   </section>
+Xtensa:
+
+```toml
+rustflags = [
+    "-C", "link-arg=-Wl,-Map=output.map",
+]
+```
+
+> [!WARNING]
+> These hooks provide direct access to the linking process. Incorrect syntax or over-allocating RAM can lead to link-time errors or application instability.
+
+> [!WARNING]
+> The hooking mechanism is currently an unstable feature that might change in the future.
+
+[esp-hal-ram]: https://docs.espressif.com/projects/rust/esp-hal/1.3.0/esp32c6/esp_hal/attr.ram.html
+[configuration]: ./application-development/configuration.md
+[ld-input-section-basics]: https://sourceware.org/binutils/docs/ld/Input-Section-Basics.html

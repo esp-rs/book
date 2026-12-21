@@ -8,7 +8,7 @@ Where possible, and where it makes sense, you should try to test as much as poss
 
 ## Hardware-in-Loop Testing
 
-Hardware In Loop (HIL) testing is the use of real devices in the testing setup. We use the [`embedded-test`] framework to write unit and integration tests, so in principle, the process is only slightly different from normal non-embedded projects. We use [`probe-rs`] (check correct revision in [`hil-test` sub-repository]) to flash and run tests on the target device. To do this, you **must** use **only** the `USB-Serial-JTAG` port on your DevKit (see [Hardware Overview](../introduction/hardware-overview.md)). If your device does not have such a port, you will have to use [esp-prog] or another suitable programmer and connect it according to the [connection instructions] (select the desired chip on the page). 
+Hardware In Loop (HIL) testing is the use of real devices in the testing setup. We use the [`embedded-test`] framework to write unit and integration tests, so in principle, the process is only slightly different from normal non-embedded projects. We use [`probe-rs`] (check correct revision in [`hil-test` sub-repository]) to flash and run tests on the target device. To do this, you **must** use **only** the USB Serial/JTAG port on your DevKit (see [Hardware Overview](../introduction/hardware-overview.md)). If your device does not have such a port, you will have to use [esp-prog] or another suitable programmer and connect it according to the [connection instructions] (select the desired chip on the page). 
 
 Using `esp-generate`, and selecting `embedded-test` under `probe-rs` will set up testing in your project for you, such that you can just run `cargo test` locally when the device is connected correctly.
 
@@ -20,5 +20,5 @@ Using `esp-generate`, and selecting `embedded-test` under `probe-rs` will set up
 [`probe-rs`]: https://probe.rs
 [`hil-test` sub-repository]: https://github.com/esp-rs/esp-hal/tree/main/hil-test
 [esp-prog]:  https://docs.espressif.com/projects/esp-dev-kits/en/latest/other/esp-prog/user_guide.html
-[connection instructions]: https://docs.espressif.com/projects/esp-idf/en/v5.2.3/esp32s2/api-guides/jtag-debugging/configure-other-jtag.html
-[`embedded-test` documentation]: https://docs.rs/embedded-test/0.6.2/embedded_test/
+[connection instructions]: https://docs.espressif.com/projects/esp-idf/en/stable/esp32s2/api-guides/jtag-debugging/configure-other-jtag.html
+[`embedded-test` documentation]: https://docs.rs/embedded-test/latest/embedded_test/

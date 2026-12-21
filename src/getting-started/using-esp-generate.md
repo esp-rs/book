@@ -10,13 +10,17 @@ To start, launch the interactive configuration tool by running:
 esp-generate
 ```
 
-`esp-generate` will prompt you for your chip, and a project name, before launching into a TUI with options to configure the project generation process.
+`esp-generate` will prompt you for a project name, before launching into a TUI where you select the target chip and the options to configure the project generation process.
 
 ![Screenshot](../assets/esp-generate.png)
 
-Adjust the options as needed for your project. See [Available Options][available-options] section of the README. There is a small description of each option at the bottom of the TUI.
+Adjust the options as needed for your project. There is a small description of each option at the bottom of the TUI. To list all available options, including the chips, run `esp-generate list-options`, and to get a detailed explanation of an option, run `esp-generate explain <option>`.
 
-[available-options]: https://github.com/esp-rs/esp-generate?tab=readme-ov-file#available-options
+You can also skip the TUI and pass the options on the command line:
+
+```shell
+esp-generate --headless -o esp32c6 -o embassy -o unstable-hal your-project
+```
 
 ## Flashing Options
 
@@ -27,7 +31,7 @@ There are two options for flashing the code to the target device:
   - Make sure to enable `Use probe-rs to flash and monitor instead of espflash.` (`probe-rs` option) when generating your project.
 
 > [!TIP]
-> When using `espflash` you might want to enable `Use the log crate to print messages.` and `Use esp-backtrace as the panic handler.` under `Flashing, logging and debugging (espflash)`
+> When using `espflash` you might want to enable `Use the log crate to print messages.` (or `Use defmt to print messages.`) and `Use esp-backtrace as the panic handler.` under `Flashing, logging and debugging (espflash)`
 
 > [!TIP]
 > When using `probe-rs`, instead of `espflash`, you might want to enable `Use defmt to print messages.` and `Use panic-rtt-target as the panic handler.` under `Flashing, logging and debugging (probe-rs)`
